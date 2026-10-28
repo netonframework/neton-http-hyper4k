@@ -1,5 +1,6 @@
 .gradle/
+.kotlin/
 build/
-local.properties
-*.log
-.DS_Store
+**/build/
+.idea/
+logs/

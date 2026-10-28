@@ -1,5 +1,9 @@
 package neton.http.hyper4k
 
+import neton.core.http.adapter.HttpAdapterFactory
+
+import neton.core.http.adapter.HttpServerConfig
+
 import hyper4k.Hyper4kRequest
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -21,8 +25,6 @@ import neton.core.interfaces.RequestEngine
 import neton.core.interfaces.RouteDefinition
 import neton.core.interfaces.RouteGroupMounts
 import neton.core.interfaces.RouteHandler
-import neton.http.HttpAdapterFactory
-import neton.http.HttpServerConfig
 import neton.http.http
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,10 +39,7 @@ class Hyper4kHttpAdapterTest {
     @Test
     fun createsConfiguredAdapter() {
         val factory: HttpAdapterFactory = ::Hyper4kHttpAdapter
-        val adapter = factory(
-            HttpServerConfig(port = 0),
-            neton.core.http.DefaultParamConverterRegistry(),
-        )
+        val adapter = factory(HttpServerConfig(port = 0))
 
         assertIs<Hyper4kHttpAdapter>(adapter)
         assertEquals(
@@ -101,7 +100,13 @@ class Hyper4kHttpAdapterTest {
             allowedHeaders = listOf("Authorization", "Content-Type")
             allowCredentials = true
         }
-        val adapter = newAdapter(HttpServerConfig(port = 0, corsConfig = cors))
+        val adapter = newAdapter(HttpServerConfig(port = 0))
+        adapter.bindContext(
+            NetonContext(emptyArray()).apply {
+                bind(RequestEngine::class, TestRequestEngine(emptyList()))
+                bind(cors)
+            },
+        )
 
         val response = adapter.dispatch(
             Hyper4kRequest(
@@ -168,16 +173,17 @@ class Hyper4kHttpAdapterTest {
 
     @Test
     fun keepsNetonEnvelopeForTransportTimeout() {
-        val response = newAdapter(HttpServerConfig(port = 0)).transportFailureResponse(504, "Gateway Timeout")
+        val response = newAdapter(HttpServerConfig(port = 0)).transportFailureResponse(504)
         val envelope = Json.parseToJsonElement(response.body.decodeToString()).jsonObject
 
         assertEquals(504, response.status)
         assertEquals(NetonErrorCode.TIMEOUT, envelope.getValue("code").jsonPrimitive.content.toInt())
+        assertEquals("TIMEOUT", envelope.getValue("message").jsonPrimitive.content)
     }
 }
 
 private fun newAdapter(config: HttpServerConfig): Hyper4kHttpAdapter =
-    Hyper4kHttpAdapter(config, neton.core.http.DefaultParamConverterRegistry())
+    Hyper4kHttpAdapter(config)
 
 private class TestRequestEngine(
     private val routes: List<RouteDefinition>,

@@ -24,7 +24,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":"))
-            implementation("com.netonstream:neton-routing:1.0.0-beta2")
+            implementation("com.netonstream:neton-routing:${providers.gradleProperty("netonVersion").getOrElse("1.0.0-beta25")}")
         }
     }
 }
