@@ -6,7 +6,6 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 engine="${HYPER4K_DIR:-$root/../hyper4k}"
 case "$(uname -s):$(uname -m)" in
     Darwin:arm64) target=macosArm64; publication=MacosArm64 ;;
-    Darwin:x86_64) target=macosX64; publication=MacosX64 ;;
     *) printf '%s\n' 'This artifact smoke test currently requires a macOS host.' >&2; exit 2 ;;
 esac
 if [[ ! -f "$engine/gradlew" ]]; then

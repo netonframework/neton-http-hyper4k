@@ -51,7 +51,6 @@ repositories {
 
 kotlin {
     macosArm64()
-    macosX64()
     linuxX64()
     linuxArm64()
     mingwX64()
@@ -85,12 +84,10 @@ kotlin {
         }
 
         macosArm64Main.get().dependsOn(nativeMain)
-        macosX64Main.get().dependsOn(nativeMain)
         linuxX64Main.get().dependsOn(nativeMain)
         linuxArm64Main.get().dependsOn(nativeMain)
         mingwX64Main.get().dependsOn(nativeMain)
         macosArm64Test.get().dependsOn(appleTest)
-        macosX64Test.get().dependsOn(appleTest)
         linuxX64Test.get().dependsOn(posixTest)
         linuxArm64Test.get().dependsOn(posixTest)
         mingwX64Test.get().dependsOn(nativeTest)
